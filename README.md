@@ -30,6 +30,7 @@ js/ui/                    behaviour: grid, case-study pages, dialogs, hover, the
 js/main.js                start-up for the home page and the case-study pages
 js/scenery.js             the seasonal band at the bottom of the home page
 assets/                   images, favicon and the link-preview image (og-image.jpg)
+vercel.json               hosting settings: page addresses without .html
 tests/smoke.spec.js       automated checks for every case-study page, dialog, filter and reading mode
 ```
 
@@ -50,15 +51,15 @@ tests/smoke.spec.js       automated checks for every case-study page, dialog, fi
   `tools/case-page.html`, then run `npm run pages`.
 - **Change the Widex password:** `PROJECT_PASSWORD` in `js/config.js`. Once someone has entered it,
   the case study stays open for them until they close the browser tab.
-- **Links to a single case study:** `widex.html`, `swisscard.html`, `nrth.html` or `codefu.html`,
-  and a section with `#`, e.g. `nrth.html#nr-platform`. Old links such as `index.html#widex`
-  still work: they forward to the case study's page.
+- **Links to a single case study:** `/widex`, `/swisscard`, `/nrth` or `/codefu`, and a section with
+  `#`, e.g. `/nrth#nr-platform`. Addresses have no `.html`: `vercel.json` tells Vercel to leave it out
+  and to forward the `.html` addresses. Old links such as `/#widex` forward to the page too.
 
 ## Run it locally
 
 ```
 npm install
-npm start          # http://localhost:4173
+npm start          # http://localhost:4173 (use this, not Live Server: it also finds /widex)
 npm test           # runs the smoke tests on desktop and phone sizes
 npm run lint       # checks the JavaScript (including undefined names across files) and the HTML
 npm run format     # tidies formatting

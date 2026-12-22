@@ -30,35 +30,40 @@ async function unlock(page) {
 for (const c of CASES) {
   test(`the ${c.slug} tile opens its own page, and the back button leads home`, async ({ page }) => {
     await page.getByRole("listitem", { name: c.label }).click();
-    await expect(page).toHaveURL(new RegExp(`/${c.slug}\\.html$`));
+    await expect(page).toHaveURL(new RegExp(`/${c.slug}$`));
     if (c.locked) await unlock(page);
     await expect(page.locator("#caseBody .cs-results")).toBeVisible();
     await expect(page).toHaveTitle(new RegExp(`^${c.label.replace("Case study: ", "")} case study`));
     await page.locator("#caseBack").click();
-    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
     await expect(page.locator("#grid .tile")).toHaveCount(14);
   });
 }
 
 test("old #links lead to the case study's page", async ({ page }) => {
   await page.goto("/#swisscard");
-  await expect(page).toHaveURL(/\/swisscard\.html$/);
+  await expect(page).toHaveURL(/\/swisscard$/);
   await expect(page.locator("#caseTitle")).toContainText("Shaping a user-friendly mobile flow");
 });
 
+test("addresses ending in .html still open the page", async ({ page }) => {
+  await page.goto("/codefu.html");
+  await expect(page.locator("#caseBody .cs-results")).toBeVisible();
+});
+
 test("a protected case study asks for the password on its own page", async ({ page }) => {
-  await page.goto("/widex.html");
+  await page.goto("/widex");
   await expect(page.locator("#caseView")).toBeHidden();
   await page.fill("#pwInput", "nope");
   await page.keyboard.press("Enter");
   await expect(page.locator("#pwError")).toBeVisible();
   await expect(page.getByRole("link", { name: "Email me for access" })).toHaveAttribute("href", /^mailto:/);
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test("once unlocked, a protected case study stays open in that tab", async ({ page }) => {
-  await page.goto("/widex.html");
+  await page.goto("/widex");
   await unlock(page);
   await expect(page.locator("#caseBody .cs-results")).toBeVisible();
   await page.reload();
@@ -67,16 +72,16 @@ test("once unlocked, a protected case study stays open in that tab", async ({ pa
 });
 
 test("the button at the end of a case study leads back home", async ({ page }) => {
-  await page.goto("/codefu.html");
+  await page.goto("/codefu");
   await page.locator(".cs-back-home a").click();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test("the previous and next cards link to the neighbouring case studies", async ({ page }) => {
-  await page.goto("/nrth.html");
-  await expect(page.locator(".cs-nc-prev")).toHaveAttribute("href", "swisscard.html");
+  await page.goto("/nrth");
+  await expect(page.locator(".cs-nc-prev")).toHaveAttribute("href", "swisscard");
   await page.locator(".cs-nc-next").click();
-  await expect(page).toHaveURL(/\/codefu\.html$/);
+  await expect(page).toHaveURL(/\/codefu$/);
 });
 
 test("every case-study page is up to date with its template and content", async () => {
@@ -124,7 +129,7 @@ test("no serious accessibility issues on the home page", async ({ page }) => {
 });
 
 test("a case-study page keeps its title, back button and day/night switch in view", async ({ page }) => {
-  await page.goto("/swisscard.html");
+  await page.goto("/swisscard");
   await expect(page.locator("#brand")).toHaveCount(0);
   await page.evaluate(() => scrollTo(0, 2500));
   await expect(page.locator("#caseBarTitle")).toBeInViewport();
@@ -135,19 +140,19 @@ test("a case-study page keeps its title, back button and day/night switch in vie
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
     .not.toBe(before);
   await page.locator("#caseBack").click();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test("the browser Back button returns from a case study to the grid", async ({ page }) => {
   await page.getByRole("listitem", { name: "Case study: NRTH" }).click();
-  await expect(page).toHaveURL(/\/nrth\.html$/);
+  await expect(page).toHaveURL(/\/nrth$/);
   await page.goBack();
   await expect(page).toHaveURL(/localhost:4173\/$/);
   await expect(page.locator("#grid .tile")).toHaveCount(14);
 });
 
 test("no serious accessibility issues on a case-study page", async ({ page }) => {
-  await page.goto("/nrth.html");
+  await page.goto("/nrth");
   await expect(page.locator("#caseBody .cs-results")).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations.filter((v) => ["serious", "critical"].includes(v.impact))).toEqual([]);
@@ -161,7 +166,7 @@ test("the theme choice is remembered", async ({ page }) => {
 });
 
 test("the lightbox steps through a case study's screenshots", async ({ page }) => {
-  await page.goto("/swisscard.html");
+  await page.goto("/swisscard");
   await page.locator("#caseBody .cs-shot").first().click();
   await expect(page.locator(".lb")).toHaveClass(/open/);
   const first = await page.locator(".lb img").getAttribute("src");
@@ -173,7 +178,7 @@ test("the lightbox steps through a case study's screenshots", async ({ page }) =
 });
 
 test("quick scan hides the long copy, keeps the screens and shows both reading times", async ({ page }) => {
-  await page.goto("/nrth.html");
+  await page.goto("/nrth");
   const full = Number((await page.locator('[data-time="full"]').textContent()).match(/\d+/)[0]);
   const scan = Number((await page.locator('[data-time="scan"]').textContent()).match(/\d+/)[0]);
   expect(scan).toBeLessThan(full);

@@ -19,9 +19,9 @@ const caseView = $("#caseView"),
 
 let placeModeThumb = () => {};
 
-/* ---- addresses: every case study is a page next to index.html ---- */
-const caseUrl = (slug) => `${slug}.html`;
-const HOME_URL = "index.html";
+/* ---- addresses: without ".html"; the host finds the file (vercel.json, http-server) ---- */
+const caseUrl = (slug) => slug;
+const HOME_URL = "./";
 const caseOrder = () => GRID.filter((e) => e.type === "case").map((e) => e.slug);
 
 /* ---- password gate: unlocking lasts until the browser tab is closed ---- */
@@ -173,7 +173,7 @@ function setReadMode(mode) {
 function showCase() {
   buildCaseContent(CASE_SLUG);
   caseView.hidden = false;
-  /* a link to a section (widex.html#wx-process) lands on it once the content is there */
+  /* a link to a section (/widex#wx-process) lands on it once the content is there */
   if (location.hash) requestAnimationFrame(() => scrollCaseTo(location.hash));
 }
 
@@ -229,7 +229,7 @@ function initCaseTransitions() {
   addEventListener("pagereveal", (e) => {
     const vt = e.viewTransition;
     const from = window.navigation?.activation?.from?.url || "";
-    const slug = storage.session.get("toHome") || from.match(/([a-z]+)\.html(?:[?#].*)?$/)?.[1];
+    const slug = storage.session.get("toHome") || from.match(/\/([a-z]+)(?:\.html)?(?:[?#].*)?$/)?.[1];
     storage.session.set("toHome", "");
     if (!vt) return;
     const tile = slug && tileOf(slug);

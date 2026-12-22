@@ -20,7 +20,7 @@ Netlify is the simplest:
 2. Leave build command empty and publish directory as `/`. Click **Deploy**.
 3. Every `git push` now updates the live site automatically.
 
-(Vercel or GitHub Pages work the same way if you prefer them.)
+(Vercel works the same way; `vercel.json` gives the pages addresses without `.html`, e.g. `/widex`.)
 
 ## 3. Your own domain
 
@@ -57,6 +57,6 @@ GoatCounter is free for personal sites and doesn't need a cookie banner.
    ></script>
    ```
 3. Add the same line to `tools/case-page.html` and run `npm run pages`, so each case-study page
-   (`widex.html` and the others) is counted as its own entry.
+   (`/widex` and the others) is counted as its own entry.
 
 Note: the claude.ai preview blocks outside scripts, so analytics only work on your own domain.
