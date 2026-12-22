@@ -5,8 +5,9 @@
   "scripts": {
     "start": "http-server -p 4173 -c-1 .",
     "test": "playwright test",
-    "lint": "eslint js && html-validate index.html",
-    "format": "prettier --write ."
+    "lint": "eslint js && html-validate *.html && node tools/build-case-pages.js --check",
+    "format": "prettier --write .",
+    "pages": "node tools/build-case-pages.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

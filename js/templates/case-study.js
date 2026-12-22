@@ -131,8 +131,8 @@ function renderCase(c) {
   return facts + summary + nav + sections + `<p class="cs-foot">${esc(t.signature)}</p>`;
 }
 
-/* a "previous / next case study" card with a small cover preview */
-function caseNavCardHtml(slug, dir, { locked }) {
+/* a "previous / next case study" card with a small cover preview: a link to that case study's page */
+function caseNavCardHtml(slug, dir, { href, locked }) {
   const c = CASE_CONTENT[slug],
     t = SITE.caseStudy;
   const label = dir === "prev" ? t.previous : t.next;
@@ -140,7 +140,7 @@ function caseNavCardHtml(slug, dir, { locked }) {
     width: 2,
     cls: "cs-nc-ic",
   });
-  return `<button type="button" class="cs-next-case cs-nc-${dir}" data-slug="${slug}" aria-label="${esc(`${label}: ${c.title}`)}"><span class="cs-nc-thumb">${coverHtml(slug)}</span><span class="cs-nc-copy"><span class="cs-nc-label">${arrow}${esc(label)}${locked ? esc(t.lockedSuffix) : ""}</span><span class="cs-nc-title">${esc(c.name)}</span><span class="cs-nc-kicker">${esc(c.kicker)}</span></span></button>`;
+  return `<a class="cs-next-case cs-nc-${dir}" href="${href}" data-slug="${slug}" aria-label="${esc(`${label}: ${c.title}`)}"><span class="cs-nc-thumb">${coverHtml(slug)}</span><span class="cs-nc-copy"><span class="cs-nc-label">${arrow}${esc(label)}${locked ? esc(t.lockedSuffix) : ""}</span><span class="cs-nc-title">${esc(c.name)}</span><span class="cs-nc-kicker">${esc(c.kicker)}</span></span></a>`;
 }
 
 /* every case study gets its page markup once, up front */

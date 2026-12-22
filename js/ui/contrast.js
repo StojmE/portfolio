@@ -1,14 +1,15 @@
 /*
- * The floating controls (filter tabs, logo, theme switch, case-study close button) sit on top of
+ * The home page's floating controls (filter tabs, logo, theme switch) sit on top of
  * the content. Each one checks what is underneath it and switches to light text over dark content.
  */
 "use strict";
 
 function initContrast() {
+  /* a case-study page's back button and switch sit on their own frosted bar: nothing to adjust */
+  if ($(".case-bar")) return;
   const tabs = $(".tabs"),
     brand = $("#brand"),
-    themeSw = $("#themeSw"),
-    caseClose = $("#caseClose");
+    themeSw = $("#themeSw");
   const DARK = 0.5;
   /* a see-through background counts as dark, like the photo and cover tiles it belongs to */
   const isDark = (el) => (luminance(getComputedStyle(el).backgroundColor) ?? 0) < DARK;
@@ -19,9 +20,6 @@ function initContrast() {
       .elementsFromPoint(x, y)
       .filter((el) => !tabs.contains(el) && !themeSw.contains(el) && !brand.contains(el));
     for (const el of under) {
-      /* the cover at the top of an open case study */
-      const cover = el.closest(".case-hero .cover");
-      if (cover) return isDark(cover);
       const tile = el.closest(".tile");
       if (tile) {
         if (tile.classList.contains("dim")) continue;
@@ -50,14 +48,12 @@ function initContrast() {
       if (d) dark++;
     });
     tabs.classList.toggle("on-dark", dark > buttons.length / 2);
-    brand.classList.toggle("on-dark", darkUnder(brand, 0.6));
-    if (caseOpen) caseClose.classList.toggle("on-dark", darkUnder(caseClose));
+    if (brand.getClientRects().length) brand.classList.toggle("on-dark", darkUnder(brand, 0.6));
     themeSw.classList.toggle("on-dark", darkUnder(themeSw, 0.3) || darkUnder(themeSw, 0.7));
   }
   const queue = () => (frame ||= requestAnimationFrame(check));
 
   addEventListener("scroll", queue, { passive: true });
-  caseView.addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
   new MutationObserver(queue).observe(document.documentElement, {
     attributes: true,

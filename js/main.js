@@ -1,6 +1,7 @@
 /*
- * Start-up: fills the page with its words, builds the grid and wires every part of the page.
- * index.html lists the script files in dependency order; this one runs last but one, before scenery.js.
+ * Start-up for both kinds of page: the home page (the grid) and a case-study page (widex.html and
+ * the others, marked <body data-page="case">). Each page lists the same script files, in dependency
+ * order; this one runs last (the home page adds scenery.js after it).
  */
 "use strict";
 
@@ -17,31 +18,40 @@ function initClickEcho() {
   });
 }
 
-/* the logo and the footer link go back to the top; the logo also leaves an open case study */
-function initBackToTop() {
+/* the footer link goes back to the top; on the home page the logo does too */
+function initBackToTop({ logo }) {
   const toTop = (e) => {
     e.preventDefault();
     scrollTo({ top: 0, behavior: scrollBehavior() });
   };
-  $("#brand").addEventListener("click", (e) => {
-    if (caseOpen) closeCase();
-    toTop(e);
-  });
+  if (logo) $("#brand").addEventListener("click", toTop);
   $("#ftTop").addEventListener("click", toTop);
 }
 
-/* the static page: lists first, so their own data-t text is filled with the rest */
+/* the words: lists first, so their own data-t text is filled with the rest */
 $$("[data-list]").forEach((el) => (el.innerHTML = LIST_TEMPLATES[el.dataset.list]()));
-$("#spLogo").innerHTML = LOGOS.uxplore;
+if ($("#spLogo")) $("#spLogo").innerHTML = LOGOS.uxplore;
 fillText();
 
-initGrid();
-initDialogs();
-initCaseView();
-initHover();
-initTheme();
-initFilters();
-initContrast();
-initLightbox();
-initClickEcho();
-initBackToTop();
+if (CASE_SLUG) {
+  initDialogs();
+  initCasePage();
+  initHover();
+  initTheme();
+  initContrast();
+  initLightbox();
+  initClickEcho();
+  initBackToTop({ logo: false });
+} else if (!redirectOldCaseLinks()) {
+  initGrid();
+  restoreHomeScroll();
+  initCaseTransitions();
+  initDialogs();
+  initHover();
+  initTheme();
+  initFilters();
+  initContrast();
+  initLightbox();
+  initClickEcho();
+  initBackToTop({ logo: true });
+}

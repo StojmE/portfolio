@@ -143,7 +143,7 @@ function tiltTile(tile) {
 function initHover() {
   if (!CAN_HOVER) return;
   bubble.init();
-  $$(".tile", grid).forEach(tiltTile);
+  if (grid) $$(".tile", grid).forEach(tiltTile); /* the home page's tiles */
 
   /* the theme switch: worded for whichever way it will flip */
   const themeSw = $("#themeSw");

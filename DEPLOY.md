@@ -56,11 +56,7 @@ GoatCounter is free for personal sites and doesn't need a cookie banner.
      src="https://gc.zgo.at/count.js"
    ></script>
    ```
-3. Case-study links (`#widex` and so on) appear as separate entries if you also add, at the end of `js/main.js`:
-   ```js
-   addEventListener("hashchange", () =>
-     window.goatcounter?.count({ path: location.pathname + location.hash }),
-   );
-   ```
+3. Add the same line to `tools/case-page.html` and run `npm run pages`, so each case-study page
+   (`widex.html` and the others) is counted as its own entry.
 
 Note: the claude.ai preview blocks outside scripts, so analytics only work on your own domain.

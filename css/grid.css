@@ -230,7 +230,7 @@ a,
     filter: grayscale(0.75);
   }
 }
-/* TEMPORARY: position numbers to help plan the tile order — delete this block and renumber() to remove */
+/* dragging tiles into a new order */
 .grid.reordering .tile {
   z-index: 1;
 }
@@ -487,7 +487,6 @@ html.loaded:not(.md-written) .mdm .md-e {
 .tile-in.visualwrap {
   position: relative;
 }
-/* password-protected tile indicator: always-visible lock badge, top-left */
 /* password-protected tag: a small, quiet glass chip in the bottom-right corner of the tile */
 .lock-badge {
   position: absolute;
@@ -897,7 +896,6 @@ html.loaded:not(.md-written) .mdm .md-e {
   justify-content: flex-start;
   gap: clamp(14px, 5cqw, 26px);
 }
-/* intro tile: the greeting and a short introduction beside the portrait */
 /* work-history tile */
 .tile-in.wk {
   flex-direction: column;
@@ -1264,7 +1262,6 @@ html.loaded .sk {
 .talks-intro .talks-title {
   margin-top: -4px;
 }
-/* logo and headline sit together at the top; the talks sit together at the bottom */
 /* the title runs on one line across the full width; js/ui/grid.js sizes it to fit exactly */
 .talks-bottom {
   flex: 1 1 0;

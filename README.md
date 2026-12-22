@@ -3,13 +3,17 @@
 A static site: plain HTML, CSS and JavaScript, no build step.
 
 ```
-index.html                page structure only: no words, every text spot points to js/content.js
+index.html                the home page (the grid): structure only, every text spot points to js/content.js
+widex.html, swisscard.html, nrth.html, codefu.html
+                          one page per case study, generated from tools/case-page.html by
+                          `npm run pages` (don't edit them by hand)
+tools/                    case-page.html (the case-study page template) and build-case-pages.js
 css/                      styling, one file per part of the page, loaded in cascade order:
   base.css                  reset, design tokens (colours, radii, shadows, motion), dark mode, type
   controls.css              icon chips, buttons, the logo, day/night switch and filter tabs
   grid.css                  the bento grid and every tile
   case-covers.css           the case-study covers (tiles, case-study header, previous / next cards)
-  case-study.css            the case-study view and all its content blocks
+  case-study.css            case-study pages, all their content blocks and the tile-to-page zoom
   dialogs.css               about, testimonial, work history, talks, password and prototype dialogs
   lightbox.css, footer.css, scenery.css, cursor.css
   states.css                hover / press / focus and other states shared by every component
@@ -21,12 +25,12 @@ js/content-guide.md       how to write content: text formatting and every case-s
 js/lib/                   shared helpers: DOM, dialogs, focus, text formatting
 js/icons.js               every inline icon and logo
 js/templates/             markup templates: tiles, case studies, the list pages in the dialogs
-js/ui/                    behaviour: grid, case-study view, dialogs, hover, theme, filters,
+js/ui/                    behaviour: grid, case-study pages, dialogs, hover, theme, filters,
                           menu contrast and the lightbox, each in its own file
-js/main.js                start-up: fills in the text and wires everything together
-js/scenery.js             the seasonal band at the bottom of the page
+js/main.js                start-up for the home page and the case-study pages
+js/scenery.js             the seasonal band at the bottom of the home page
 assets/                   images, favicon and the link-preview image (og-image.jpg)
-tests/smoke.spec.js       automated checks for every case study, dialog, filter and reading mode
+tests/smoke.spec.js       automated checks for every case-study page, dialog, filter and reading mode
 ```
 
 ## Everyday edits
@@ -37,10 +41,18 @@ tests/smoke.spec.js       automated checks for every case study, dialog, filter 
 - **Swap an image:** replace the file in `assets/` with the same name, or add a new file and put
   its path (e.g. `"assets/new-shot.webp"`) in the case file.
 - **Rearrange or resize tiles:** edit `GRID` in `js/config.js`; the tiles appear in that order.
-- **Add a case study:** add a `js/cases/<slug>.js` file and its `<script>` line in `index.html`,
-  a `case` entry in `GRID` and a cover in `COVERS` (both in `js/config.js`).
-- **Change the Widex password:** `PROJECT_PASSWORD` in `js/config.js`.
-- **Links to a single case study:** add `#widex`, `#swisscard`, `#nrth` or `#codefu` to the address.
+- **Add a case study:** add a `js/cases/<slug>.js` file and its `<script>` line in `index.html` and
+  `tools/case-page.html`, a `case` entry in `GRID` and a cover in `COVERS` (both in `js/config.js`),
+  then run `npm run pages` to create `<slug>.html`.
+- **Change a case study's title or summary:** run `npm run pages` afterwards, so its page's browser
+  title and link-preview text follow (`npm run lint` and `npm test` remind you if you forget).
+- **Change something on every case-study page** (its header, footer or scripts): edit
+  `tools/case-page.html`, then run `npm run pages`.
+- **Change the Widex password:** `PROJECT_PASSWORD` in `js/config.js`. Once someone has entered it,
+  the case study stays open for them until they close the browser tab.
+- **Links to a single case study:** `widex.html`, `swisscard.html`, `nrth.html` or `codefu.html`,
+  and a section with `#`, e.g. `nrth.html#nr-platform`. Old links such as `index.html#widex`
+  still work: they forward to the case study's page.
 
 ## Run it locally
 
@@ -52,7 +64,7 @@ npm run lint       # checks the JavaScript (including undefined names across fil
 npm run format     # tidies formatting
 ```
 
-`npm run lint` checks `index.html` as a template, so it doesn't flag headings and links that are
+`npm run lint` checks the HTML pages as templates, so it doesn't flag headings and links that are
 empty in the file; the text is filled in from `js/content.js`, and `npm test` checks the finished
 page (including an accessibility scan and a check that no text spot is left empty).
 

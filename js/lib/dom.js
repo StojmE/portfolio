@@ -15,6 +15,23 @@ const scrollBehavior = () => (REDUCED_MOTION ? "auto" : "smooth");
 
 /* local storage can be unavailable (private browsing, blocked cookies); settings then last one visit */
 const storage = {
+  /* sessionStorage: kept until the browser tab is closed */
+  session: {
+    get(key) {
+      try {
+        return sessionStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set(key, value) {
+      try {
+        sessionStorage.setItem(key, value);
+      } catch {
+        /* not remembered */
+      }
+    },
+  },
   get(key) {
     try {
       return localStorage.getItem(key);
@@ -57,7 +74,8 @@ function replayClass(el, cls) {
    layer never unlocks the page while another is still open ---- */
 const pageLock = (() => {
   let locks = 0;
-  const background = () => [$(".tabs"), $(".stage"), $("#themeSw")];
+  /* what sits behind a dialog: the grid page's parts, or a case-study page */
+  const background = () => [$(".tabs"), $(".stage"), $("#themeSw"), $("#caseView")].filter(Boolean);
   return {
     lock() {
       if (locks++ > 0) return;

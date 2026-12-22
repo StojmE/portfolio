@@ -42,7 +42,7 @@ function initLightbox() {
     const shot = e.target.closest(".cs-shot");
     if (!shot) return;
     opener = shot;
-    shots = $$(".cs-shot", shot.closest(".modal") || caseView);
+    shots = $$(".cs-shot", shot.closest(".modal") || caseView || document);
     show(Math.max(0, shots.indexOf(shot)));
     lb.classList.add("open");
     moveFocus($(".lb-close", lb), { preventScroll: false });

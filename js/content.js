@@ -103,10 +103,10 @@ const SITE = {
 
   /* ---- shared labels for every case study ---- */
   caseStudy: {
-    dialog: "Case study",
-    close: "Close",
+    pageTitle: "{name} case study · Emilija Stojmenovska" /* the browser tab of each case-study page */,
+    backLabel: "Back to all work" /* the round back button in the top bar, read out by screen readers */,
+    backEnd: "Back to all work" /* the button at the end of each case study */,
     sections: "Case study sections",
-    home: "Home",
     summary: "In short",
     resultsLabel: "Results at a glance",
     jumpLabel: "Jump to section",

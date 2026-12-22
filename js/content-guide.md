@@ -64,8 +64,9 @@ CASE_CONTENT.codefu = {
 ```
 
 The key (`codefu`) is the case study's slug: it matches its entry in `GRID` and `COVERS` in
-`js/config.js` and is its link (`#codefu`). The file also needs a `<script>` line in `index.html`
-next to the other case studies.
+`js/config.js` and names its page (`codefu.html`). The file also needs a `<script>` line in
+`index.html` and in `tools/case-page.html`, next to the other case studies; then run `npm run pages`
+to create the page.
 
 ## Blocks
 

@@ -2,6 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- page-to-page zoom between a tile and its case study (see case-study.css). It has to be written here,
+         before the stylesheets, or the browser may decide before it has seen it -->
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Emilija Stojmenovska · Senior Product Designer</title>
     <meta
@@ -42,6 +51,15 @@
           (document.documentElement.dataset.theme = saved() || (system.matches ? "dark" : "light"));
         apply();
         system.addEventListener("change", apply);
+        /* the page-to-page zoom can be called off part-way (a quick second click, a slow page); its
+           promises then reject, which is expected, so they are marked as handled from the start */
+        const quiet = (e) =>
+          e.viewTransition &&
+          [e.viewTransition.ready, e.viewTransition.updateCallbackDone, e.viewTransition.finished].forEach(
+            (p) => p.catch(() => {}),
+          );
+        addEventListener("pageswap", quiet);
+        addEventListener("pagereveal", quiet);
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -127,66 +145,6 @@
       <p class="sr-only" role="status" aria-live="polite" id="live"></p>
     </main>
 
-    <div id="caseView" role="dialog" aria-modal="true" data-t-label="caseStudy.dialog">
-      <button type="button" id="caseClose" class="icon-chip case-close" data-t-label="caseStudy.close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
-      </button>
-      <nav class="case-toc" id="caseToc" data-t-label="caseStudy.sections" hidden></nav>
-      <div class="case-inner">
-        <div class="case-hero cs-top has-cover" id="caseHero"></div>
-        <span class="mono" id="caseKicker"></span>
-        <h1 id="caseTitle"></h1>
-        <div class="cs-mode" id="caseMode">
-          <div class="cs-mode-seg" role="group" data-t-label="caseStudy.modeLabel">
-            <button type="button" data-mode="full" aria-pressed="true" data-t="caseStudy.modeFull">
-              <span class="cs-mode-time" data-fixed data-time="full"></span>
-            </button>
-            <button type="button" data-mode="scan" aria-pressed="false" data-t="caseStudy.modeScan">
-              <span class="cs-mode-time" data-fixed data-time="scan"></span>
-            </button>
-          </div>
-          <p class="cs-mode-note" id="caseModeNote" data-t="caseStudy.modeScanNote" hidden></p>
-        </div>
-        <div class="case-body cs-rich" id="caseBody"></div>
-      </div>
-    </div>
-
-    <div id="pxOverlay" class="modal-overlay px-overlay" hidden>
-      <div class="px-box" role="dialog" aria-modal="true" aria-labelledby="pxTitle">
-        <div class="px-head">
-          <div class="px-title">
-            <b id="pxTitle" data-t="prototype.title"></b><span data-t="prototype.hint"></span>
-          </div>
-          <div class="px-actions">
-            <a class="px-open" id="pxOpen" data-t="prototype.open"
-              ><span aria-hidden="true" data-fixed>↗</span></a
-            >
-            <button type="button" class="icon-chip px-close" id="pxClose" data-t-label="close">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="px-frame">
-          <div class="px-loading" aria-hidden="true" data-t="prototype.loading">
-            <span data-fixed="before"></span>
-          </div>
-          <div class="px-fallback" hidden>
-            <p data-t="prototype.blocked"></p>
-            <a class="cs-proto-btn" id="pxFallbackLink" data-t="prototype.blockedLink"></a>
-          </div>
-        </div>
-      </div>
-    </div>
     <div id="spOverlay" class="modal-overlay sp-overlay wh-overlay" hidden>
       <div class="modal tm-box sp-box wh-box" role="dialog" aria-modal="true" aria-labelledby="spTitle">
         <button type="button" class="icon-chip modal-close" id="spClose" data-t-label="close">
@@ -328,81 +286,6 @@
         </div>
       </div>
     </div>
-    <div id="pwOverlay" class="pw-overlay" hidden>
-      <div class="pw-box" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
-        <button type="button" class="icon-chip modal-close" id="pwCancel" data-t-label="close">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-        <div class="pw-icon" aria-hidden="true">
-          <svg viewBox="0 0 96 96" fill="none">
-            <circle cx="48" cy="50" r="40" fill="var(--bg2)" />
-            <path d="M33 44V35a15 15 0 0 1 30 0v9" stroke="#1E1B2B" stroke-width="5" stroke-linecap="round" />
-            <path
-              d="M38 44v-9a10 10 0 0 1 20 0v9"
-              stroke="#B4A2F7"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              opacity=".0"
-            />
-            <rect
-              x="24"
-              y="42"
-              width="48"
-              height="36"
-              rx="11"
-              fill="#6A4BD8"
-              stroke="#1E1B2B"
-              stroke-width="3"
-            />
-            <rect x="29" y="47" width="20" height="5" rx="2.5" fill="#FFFFFF" opacity=".45" />
-            <circle cx="48" cy="58" r="5" fill="#1E1B2B" />
-            <path d="M48 61v7" stroke="#1E1B2B" stroke-width="4.5" stroke-linecap="round" />
-            <path d="M78 22l1.6 4.2 4.2 1.6-4.2 1.6L78 33.6l-1.6-4.2-4.2-1.6 4.2-1.6Z" fill="#F7A889" />
-            <circle cx="17" cy="30" r="3" fill="#F7A889" opacity=".7" />
-          </svg>
-        </div>
-        <h2 id="pwTitle" data-t="password.title"></h2>
-        <p class="pw-sub" data-t="password.text"></p>
-        <form id="pwForm" novalidate>
-          <div class="pw-field">
-            <label class="sr-only" for="pwInput" data-t="password.field"></label>
-            <input
-              type="password"
-              id="pwInput"
-              data-t-placeholder="password.placeholder"
-              autocomplete="off"
-            />
-            <button type="submit" class="pw-submit" data-t-label="password.submitLabel">
-              <span data-t="password.submit"></span
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
-          </div>
-          <p id="pwError" class="pw-error" role="alert" data-t="password.error" hidden></p>
-          <p class="pw-ask" data-t="password.ask">
-            <a data-href="emailAccess" data-t="password.askLink" data-fixed></a>
-          </p>
-        </form>
-      </div>
-    </div>
-
     <footer class="page-note site-foot">
       <p class="meadow-note" data-t="footer.thanks"></p>
       <nav class="ft-links" data-t-label="footer.linksLabel">
@@ -479,7 +362,7 @@
     <script src="js/templates/pages.js"></script>
     <!-- page behaviour -->
     <script src="js/ui/grid.js"></script>
-    <script src="js/ui/case-view.js"></script>
+    <script src="js/ui/case-page.js"></script>
     <script src="js/ui/dialogs.js"></script>
     <script src="js/ui/hover.js"></script>
     <script src="js/ui/theme.js"></script>

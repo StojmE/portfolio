@@ -1,40 +1,40 @@
-/* The case-study view: layout, sidebar index, reading modes and every content block (see js/content-guide.md). */
+/* Case-study pages (widex.html and the others): layout, sidebar index, reading modes and every
+   content block (see js/content-guide.md), plus the zoom between a tile and its page. */
 
-/* full-page case view + FLIP ghost */
-.case-ghost {
-  position: fixed;
-  z-index: 95;
-  overflow: hidden;
-  background-size: cover;
-  background-position: center;
-  will-change: top, left, width, height, border-radius;
+/* a case study is its own page: no page padding, the column sets its own; clip (not hidden) keeps
+   anything from scrolling sideways while still letting the section list stick */
+html.case-open,
+body[data-page="case"] {
+  overflow-x: clip;
 }
-.case-ghost-content {
-  pointer-events: none;
-  will-change: opacity;
+body[data-page="case"] {
+  padding: 0;
 }
-#caseView {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  background: var(--bg);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  transform: scale(0.98);
-  transition:
-    opacity 0.4s var(--ease-smooth),
-    transform 0.4s var(--ease-smooth),
-    visibility 0s linear 0.4s;
+body[data-page="case"] .site-foot {
+  margin: 0 0 56px;
+  padding: 0 16px;
 }
-#caseView.open {
-  opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
+
+/* ---- the zoom between a tile and its case-study page ----
+   Both pages opt in to cross-document view transitions (a small style in each page's <head>). The
+   tile that was clicked and the page's cover share the name case-cover (set by js/ui/case-page.js),
+   so the browser grows one into the other; everything else cross-fades. Browsers without view
+   transitions simply load the page. */
+body[data-page="case"] .case-hero {
+  view-transition-name: case-cover;
+}
+::view-transition-group(case-cover) {
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(case-cover),
+::view-transition-new(case-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
 }
 .case-inner {
   max-width: 720px;
@@ -84,6 +84,8 @@
 .cs-rich p {
   color: var(--muted);
   margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.75;
 }
 .cs-rich strong {
   color: var(--ink);
@@ -185,6 +187,8 @@
 }
 .cs-inshort p {
   color: var(--ink);
+  font-size: 18px;
+  line-height: 1.7;
 }
 .cs-anchors {
   display: flex;
@@ -213,10 +217,6 @@
 }
 .cs-sec {
   padding-top: 12px;
-}
-.cs-rich .cs-h {
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
 }
 .case-body .cs-sub-h {
   font-family: var(--mono);
@@ -253,6 +253,7 @@
   font-size: 15px;
   line-height: 1.6;
   color: var(--muted);
+  grid-template-columns: 18px 1fr;
 }
 .cs-impact li span {
   font-family: var(--mono);
@@ -284,6 +285,7 @@
   gap: 14px;
   border-top: 1px solid var(--line);
   padding: 22px 0;
+  grid-template-columns: 64px 1fr;
 }
 .cs-step-n {
   font-family: var(--mono);
@@ -300,7 +302,6 @@
 @media (max-width: 560px) {
   .cs-step,
   .cs-impact li {
-    grid-template-columns: 34px 1fr;
     gap: 10px;
   }
 }
@@ -378,6 +379,9 @@
 }
 .cs-ba p {
   margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
 }
 .cs-metrics {
   display: grid;
@@ -496,8 +500,6 @@
   gap: 24px;
 }
 .cs-hypo p {
-  font-size: 14px;
-  line-height: 1.55;
   margin: 0;
   color: var(--ink);
 }
@@ -578,18 +580,10 @@
   border: 0;
   text-wrap: balance; /* uses the full text column; balance keeps the lines even */
 }
-.cs-rich p {
-  font-size: 16px;
-  line-height: 1.75;
-}
 .cs-inshort {
   margin-top: 8px;
 }
-.cs-inshort p {
-  font-size: 18px;
-  line-height: 1.7;
-}
-@media (min-width: 1100px) {
+@media (min-width: 1180px) {
   .cs-anchors {
     display: none;
   }
@@ -626,11 +620,6 @@
 }
 .cs-ba > div + div h4 {
   color: var(--accent-text);
-}
-.cs-ba p {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
 }
 .cs-ba > div + div p {
   color: var(--ink);
@@ -1062,9 +1051,6 @@
   }
 }
 /* calmer numbering: only process steps keep numbers; everything else uses quiet markers */
-.cs-impact li {
-  grid-template-columns: 18px 1fr;
-}
 .cs-impact li span::before {
   content: "";
   display: block;
@@ -1093,9 +1079,6 @@
 }
 .cs-step-n::before {
   content: "Step ";
-}
-.cs-step {
-  grid-template-columns: 64px 1fr;
 }
 .cs-dflow li + li::before {
   content: "\2192";
@@ -1132,6 +1115,7 @@
   text-align: left;
   font: inherit;
   color: var(--ink);
+  text-decoration: none; /* a link to the case study's page, styled as a card */
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -1290,14 +1274,11 @@
   position: relative;
   background: none;
 }
-/* case-study sidebar: back to Home + section index that tracks where you are */
+/* case-study sidebar: a section index that tracks where you are */
 .case-toc {
   display: none;
 }
-@media (min-width: 1100px) {
-  .case-toc .toc-home:hover svg {
-    transform: translateX(-3px);
-  }
+@media (min-width: 1180px) {
   .case-toc ol {
     list-style: none;
     margin: 0;
@@ -1325,38 +1306,105 @@
     display: none;
   }
 }
-/* the logo and the day/night switch stay visible over an open case study,
-   with the switch parked just left of the close button */
-html.case-open .brand,
-html.case-open .theme-sw {
+/* ---- the bar across the top of a case-study page ----
+   A frosted band that stays while the page scrolls: a round back button (the same glass circle as
+   the dialogs' close buttons) on the left, the case study's title in the middle, the day/night
+   switch on the right. */
+.case-bar {
+  position: fixed;
+  inset: 0 0 auto;
   z-index: 97;
+  height: 74px;
+  padding: 0 14px;
+  display: grid;
+  /* equal outer columns, never narrower than the switch, keep the title in the middle of the screen */
+  grid-template-columns: minmax(116px, 1fr) minmax(0, 820px) minmax(116px, 1fr);
+  align-items: center;
+  gap: 16px;
+  background: rgb(236 234 242/0.78);
+  border-bottom: 1px solid rgb(30 27 43/0.06);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
 }
-html.case-open .theme-sw {
-  right: 68px;
+:root[data-theme="dark"] .case-bar {
+  background: rgb(19 17 26/0.78);
+  border-bottom-color: rgb(255 255 255/0.07);
 }
-@media (max-width: 640px) {
-  html.case-open .brand {
-    top: 14px;
-    bottom: auto;
+.case-bar .case-back {
+  position: static;
+  justify-self: start;
+}
+.case-bar .case-back svg {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.3s var(--ease-smooth);
+}
+.case-bar .case-back:hover svg {
+  transform: translateX(-3px);
+}
+/* the case study's name with its title underneath; a title too long for the bar ends in … */
+.case-bar-title {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font: 400 13.5px/1.3 var(--body);
+  color: var(--muted);
+}
+.case-bar-title b {
+  font: 400 19px/1.15 var(--display);
+  color: var(--ink);
+}
+.case-bar-title span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.case-bar .theme-sw {
+  position: static;
+  justify-self: end;
+}
+:root[data-theme="dark"] .case-bar .theme-sw {
+  color: #f4f2fa;
+  background: rgb(19 17 26/0.38);
+  border-color: rgb(255 255 255/0.14);
+}
+@media (max-width: 720px) {
+  .case-bar {
+    grid-template-columns: 46px minmax(0, 1fr) 46px;
+    gap: 12px;
   }
-  /* the text scrolls under the logo, switch and close button: a soft fade of the page colour
-     behind them keeps it from showing between the buttons */
-  #caseView.open::before {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    height: 84px;
-    z-index: 95; /* above the text, under the close button (96) */
-    pointer-events: none;
-    background: linear-gradient(var(--bg) 62%, transparent);
+  .case-bar-title {
+    gap: 1px;
+    font-size: 12.5px;
+  }
+  .case-bar-title b {
+    font-size: 17px;
   }
 }
-@media (min-width: 1100px) {
-  .case-toc .toc-home svg {
-    width: 15px;
-    height: 15px;
-    transition: transform 0.25s ease;
-  }
+/* the content starts below the bar, and in-page links stop clear of it */
+body[data-page="case"] .case-inner {
+  padding-top: 98px;
+}
+html.case-open {
+  scroll-padding-top: 90px;
+}
+/* the same way back again once the story ends, under the previous / next cards */
+.case-body .cs-back-home {
+  display: flex;
+  justify-content: center;
+  margin: 36px 0 0;
+}
+.cs-back-home .btn svg {
+  transition: transform 0.3s var(--ease-smooth);
+}
+.cs-back-home .btn:hover svg {
+  transform: translateX(-3px);
+}
+@media (min-width: 1180px) {
   .case-toc a::before {
     content: "";
     position: absolute;
@@ -1377,31 +1425,21 @@ html.case-open .theme-sw {
     opacity: 1;
     transform: none;
   }
+  /* the text column is centred on the screen, right under the title in the top bar; the section list
+     sits in the space to its left and stays in view */
+  body[data-page="case"] #caseView {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 720px minmax(0, 1fr);
+  }
   .case-toc {
     display: block;
-    position: fixed;
-    top: 88px;
-    left: max(28px, calc((100vw - 720px) / 2 - 250px));
+    position: sticky;
+    top: 112px;
+    align-self: start;
+    justify-self: end;
     width: 190px;
-    z-index: 95;
+    margin: 122px 16px 0 0;
   }
-  .case-toc .toc-home {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 34px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: 500 18px/1 var(--body);
-    color: var(--ink);
-  }
-}
-.case-close {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 96;
 }
 #caseView h1,
 .cs-step h3,
@@ -1412,8 +1450,8 @@ html.case-open .theme-sw {
 .cs-dflow-end b {
   font-weight: 400;
 }
-/* .cs-stats items are top-ruled, not boxed, so they keep square corners */
-/* radius scale: 32 tiles & dialogs, 20 cards inside case studies, 12 images */
+/* radius scale: 32 tiles & dialogs, 20 cards inside case studies, 12 images; .cs-stats items are
+   ruled, not boxed, so they keep square corners */
 .cs-dec,
 .cs-hypo,
 .cs-table,

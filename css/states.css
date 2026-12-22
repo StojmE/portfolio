@@ -17,8 +17,8 @@
 /* ---- Hover, press and focus, shared by every control ---- */
 /* round chips: one hover (purple icon, small lift) and a focus ring that shows on white chips in both themes */
 .modal-close:hover,
-.case-close:hover,
 .px-close:hover,
+.case-back:hover,
 .lb .icon-chip:hover {
   color: var(--accent);
   transform: translateY(-2px);
@@ -42,7 +42,7 @@
 .theme-sw:active,
 .brand:active,
 .tabs button:active,
-.toc-home:active,
+.case-back:active,
 .cs-next-case:active {
   transform: scale(0.96);
 }
@@ -67,7 +67,6 @@
 .lb .lb-next:hover {
   transform: translateY(-2px);
 }
-/* ---- Talks tile and segmented controls ---- */
 /* a narrow talks tile shows the latest talk only */
 @container (max-width: 220px) {
   .talks-in .talks-list li:nth-child(n + 2),
@@ -91,10 +90,10 @@
   background: transparent !important;
   box-shadow: none !important;
 }
-/* ---- Close buttons: the same frosted glass circle as the logo and the day/night switch ---- */
-.case-close,
+/* ---- Close and back buttons: the same frosted glass circle as the logo and the day/night switch ---- */
 .modal-close,
 .px-close,
+.case-back,
 .lb .icon-chip {
   width: 46px;
   height: 46px;
@@ -107,33 +106,30 @@
   backdrop-filter: blur(18px) saturate(1.6);
   box-shadow: 0 10px 34px 2px rgb(30 27 43/0.1);
 }
-.case-close:hover,
 .modal-close:hover,
 .px-close:hover,
+.case-back:hover,
 .lb .icon-chip:hover {
   background: rgb(255 255 255/0.42);
   box-shadow: 0 18px 44px 3px rgb(30 27 43/0.18);
 }
 /* over dark content, in dark mode, on the dark prototype header and over the lightbox */
-.case-close.on-dark,
-:root[data-theme="dark"] .case-close,
 :root[data-theme="dark"] .modal-close,
+:root[data-theme="dark"] .case-back,
 .px-close,
 .lb .icon-chip {
   color: #f4f2fa;
   background: rgb(19 17 26/0.38);
   border-color: rgb(255 255 255/0.14);
 }
-.case-close.on-dark:hover,
-:root[data-theme="dark"] .case-close:hover,
 :root[data-theme="dark"] .modal-close:hover,
+:root[data-theme="dark"] .case-back:hover,
 .px-close:hover,
 .lb .icon-chip:hover {
   color: #c9b8ff;
   background: rgb(19 17 26/0.38);
 }
 /* lined up with the logo and the switch, 14px from the edges */
-.case-close,
 .wh-box .modal-close,
 .lb .lb-close {
   top: 14px;

@@ -1,15 +1,5 @@
 /* Every @keyframes animation, in alphabetical order. Order doesn't matter for keyframes, so they live together. */
 
-@keyframes brandBlink {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  56%,
-  100% {
-    opacity: 0;
-  }
-}
 @keyframes breeze {
   0%,
   100% {
@@ -104,40 +94,12 @@
     transform: rotate(0deg);
   }
 }
-@keyframes liHop {
-  0% {
-    transform: none;
-  }
-  35% {
-    transform: translateY(-38%) scale(1.12);
-  }
-  60% {
-    transform: translateY(6%) scale(0.94, 1.06);
-  }
-  100% {
-    transform: none;
-  }
-}
 @keyframes livePulse {
   0% {
     box-shadow: 0 0 0 0 rgb(47 164 99/0.5);
   }
   100% {
     box-shadow: 0 0 0 8px rgb(47 164 99/0);
-  }
-}
-@keyframes liWave {
-  0% {
-    transform: none;
-  }
-  30% {
-    transform: rotate(-7deg);
-  }
-  60% {
-    transform: rotate(4deg);
-  }
-  100% {
-    transform: none;
   }
 }
 @keyframes mdWrite {
@@ -166,25 +128,6 @@
   100% {
     stroke-dashoffset: 0;
     fill-opacity: 1;
-  }
-}
-@keyframes petalFall {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0deg);
-  }
-  10% {
-    opacity: 0.95;
-  }
-  50% {
-    transform: translate(var(--sway), 55cqh) rotate(200deg);
-  }
-  90% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--sway) * -0.4), 115cqh) rotate(400deg);
   }
 }
 @keyframes pwShake {
@@ -234,19 +177,6 @@
   }
 }
 @keyframes tickDraw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes vnSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes writeLn {
-  from {
-    stroke-dashoffset: 21;
-  }
   to {
     stroke-dashoffset: 0;
   }

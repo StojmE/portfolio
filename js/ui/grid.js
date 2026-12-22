@@ -21,7 +21,7 @@ function actionLabel(tile) {
     t = SITE.tiles;
   switch (entry.type) {
     case "case": {
-      const action = isLocked(tile) ? t.caseStudy.actionLocked : t.caseStudy.action;
+      const action = isLocked(entry.slug) ? t.caseStudy.actionLocked : t.caseStudy.action;
       return fill(action, { name: CASE_CONTENT[entry.slug].name });
     }
     case "testimonial":
@@ -39,7 +39,7 @@ function activateTile(tile) {
     work: () => dialogs.work.open(),
     speaking: () => dialogs.speaking.open(),
     testimonial: () => openTestimonial(entry.area),
-    case: () => openCase(tile),
+    case: () => goToCase(entry.slug, tile),
   }[entry.type];
   open?.();
 }
@@ -84,6 +84,25 @@ async function copyText(text) {
   }
   ta.remove();
   return ok;
+}
+
+/* a case-study tile is a link to its page: the corner button is a real link (so it opens in a new tab
+   with Ctrl or Cmd), and a plain click anywhere on the tile zooms into the page */
+function caseTile(tile) {
+  const slug = tile.dataset.slug;
+  const a = document.createElement("a");
+  a.className = "icon-chip expand-btn";
+  a.href = caseUrl(slug);
+  a.setAttribute("aria-label", actionLabel(tile));
+  a.innerHTML = ICONS.expand;
+  a.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    goToCase(slug, tile);
+  });
+  tile.appendChild(a);
+  tile.addEventListener("click", () => goToCase(slug, tile));
 }
 
 /* the email tile copies the address instead of expanding */
@@ -131,6 +150,7 @@ function wireTiles() {
     if (type === "medium") return linkTile(tile, LINKS.medium, SITE.tiles.medium.action);
     if (type === "linkedin") return linkTile(tile, LINKS.linkedin, SITE.tiles.linkedin.action);
     if (type === "soon") return; /* nothing to open yet */
+    if (type === "case") return caseTile(tile);
 
     const btn = document.createElement("button");
     btn.className = "icon-chip expand-btn";
@@ -148,12 +168,16 @@ function wireTiles() {
   });
 }
 
-/* case-study screenshots load only when a case opens; warm them up when a visitor shows interest */
+/* a case study's page and screenshots load only when it opens; warm them up when a visitor shows interest */
 function prefetchCaseImages() {
   const done = new Set();
   const prefetch = (slug) => {
     if (done.has(slug)) return;
     done.add(slug);
+    const page = document.createElement("link");
+    page.rel = "prefetch";
+    page.href = caseUrl(slug);
+    document.head.appendChild(page);
     for (const [, src] of CASE_CONTENT[slug].html.matchAll(/url\('([^']+)'\)/g)) {
       const link = document.createElement("link");
       link.rel = "prefetch";
@@ -238,7 +262,13 @@ function enableDragReorder() {
 }
 
 /* loading skeleton: one placeholder per tile, shaped like its content, until fonts and covers are ready */
-function showSkeletonUntilReady(onReady) {
+function showSkeletonUntilReady(onReady, { skip = false } = {}) {
+  /* coming back from a case study, everything is already in the browser's cache: no placeholders */
+  if (skip) {
+    document.documentElement.classList.add("loaded", "md-written");
+    onReady();
+    return;
+  }
   const bar = (w) => `<i style="height:12px;width:${w}%"></i>`;
   const shapes = {
     card: `<i class="sk-av"></i><div class="sk-lines"><i style="height:20px;width:75%"></i>${bar(92)}${bar(84)}${bar(60)}</div>`,
@@ -279,10 +309,13 @@ function initGrid() {
   wireTiles();
   prefetchCaseImages();
   if (CAN_HOVER) enableDragReorder();
-  showSkeletonUntilReady(() => {
-    toneTileMarks();
-    fitTalksTitle();
-  });
+  showSkeletonUntilReady(
+    () => {
+      toneTileMarks();
+      fitTalksTitle();
+    },
+    { skip: !!storage.session.get("fromHome") },
+  );
   /* re-tone once the theme colours have finished fading */
   new MutationObserver(() => setTimeout(toneTileMarks, 450)).observe(document.documentElement, {
     attributes: true,

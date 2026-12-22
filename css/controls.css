@@ -23,7 +23,7 @@
     stroke-dashoffset: 0;
   }
 }
-/* about dialog: recent work as a quiet list, icon buttons */
+/* text buttons */
 .btn {
   gap: 8px;
   display: inline-flex;
@@ -166,9 +166,7 @@
     padding: 0 4px;
   }
 }
-/* calmer page: seasonal meadow, its switcher and the click ripple are switched off */
-/* the season scenery follows today's date; no switcher */
-/* brand wordmark: pure type, top-left; on phones only over an open case study */
+/* brand wordmark: pure type, top-left on the home page; not shown on phones or case-study pages */
 .brand {
   position: fixed;
   top: 14px;
@@ -238,9 +236,9 @@
   transform: rotate(-10deg) translateY(-2px);
 }
 /* phones: no room beside the filter tabs, and floating at the bottom it covered the tiles,
-   so the logo shows only over an open case study (see case-study.css) */
+   so the logo is left out (the footer has its own way back to the top) */
 @media (max-width: 640px) {
-  html:not(.case-open) .brand {
+  .brand {
     display: none;
   }
 }
